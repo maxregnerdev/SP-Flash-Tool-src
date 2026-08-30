@@ -1,9 +1,17 @@
-QT       += core gui network xml
+# MaxRegner Flash Tool - Qt Project File
+# Supports Qt 5.8+ and Qt 6.x
 
+# Qt Modules - works for both Qt5 and Qt6
+QT += core gui network xml widgets printsupport
+
+# Project configuration
 TARGET = MaxRegnerFlashTool
 TEMPLATE = app
 
-# Input
+# Version
+VERSION = 6.0.0
+
+# Input files
 HEADERS += \
     UI/MainWindow.h \
     UI/ModernMainWindow.h \
@@ -132,41 +140,74 @@ FORMS += \
 RESOURCES += \
     Resources/app.qrc
 
-# Qt 5.8 or higher required
-QT += widgets printsupport
+# Qt version detection and compatibility
+# This project supports both Qt5 and Qt6
 
-# Enable C++17
-CONFIG += c++17
+# Qt6 specific configurations
+greaterThan(QT_MAJOR_VERSION, 5) {
+    # Qt6 uses different module names
+    QT += core5compat
+    
+    # Qt6 deprecated features
+    DEFINES += QT_DEPRECATED_WARNINGS_SINCE=0x060000
+    
+    # Qt6 compatibility
+    message("Building with Qt6")
+}
+
+# Qt5 specific configurations
+lessThanOrEqual(QT_MAJOR_VERSION, 5) {
+    # Qt5 specific settings
+    DEFINES += QT5_BUILD
+    message("Building with Qt5")
+}
+
+# Common configurations for both Qt5 and Qt6
+CONFIG += c++17 highdpi
+
+# Enable parallel compilation
+QMAKE_CXXFLAGS += -Wall -Wextra -std=c++17 -O2
+QMAKE_CXXFLAGS_RELEASE += -DNDEBUG -O3
+QMAKE_CXXFLAGS_DEBUG += -g -DDEBUG
 
 # High DPI support
 QT += highdpi
 
-# Windows specific
+# Platform specific configurations
 win32 {
     RC_FILE = Resources/flashtool.rc
     LIBS += -lsetupapi
     DEFINES += _WIN32_WINNT=0x0601
+    
+    # Windows specific Qt6 compatibility
+    greaterThan(QT_MAJOR_VERSION, 5) {
+        LIBS += -lQt6Core -lQt6Gui -lQt6Widgets -lQt6Network
+    }
 }
 
-# Linux specific
 linux {
     LIBS += -lusb-1.0
+    
+    # Linux specific Qt6 compatibility
+    greaterThan(QT_MAJOR_VERSION, 5) {
+        LIBS += -lQt6Core -lQt6Gui -lQt6Widgets -lQt6Network
+    }
 }
 
-# macOS specific
 macx {
     LIBS += -framework IOKit -framework CoreFoundation
+    
+    # macOS specific Qt6 compatibility
+    greaterThan(QT_MAJOR_VERSION, 5) {
+        LIBS += -lQt6Core -lQt6Gui -lQt6Widgets -lQt6Network
+    }
 }
-
-# Version info
-VERSION = 6.0.0
 
 # Include paths
 INCLUDEPATH += .
 
 # Defines
-DEFINES += QT_DEPRECATED_WARNINGS
-DEFINES += MAXREGNER_FLASH_TOOL
+DEFINES += QT_DEPRECATED_WARNINGS MAXREGNER_FLASH_TOOL
 
 # Output directory
 DESTDIR = bin
@@ -178,13 +219,5 @@ RCC_DIR = build/rcc
 # Clean rules
 QMAKE_CLEAN += build
 
-# Enable parallel compilation
-QMAKE_EXTRA_TARGETS += all
-
-# Custom compiler flags
-QMAKE_CXXFLAGS += -Wall -Wextra -std=c++17 -O2
-QMAKE_CXXFLAGS_RELEASE += -DNDEBUG -O3
-QMAKE_CXXFLAGS_DEBUG += -g -DDEBUG
-
-# Precompiled headers
-PRECOMPILED_HEADER = stdafx.h
+# Version info
+VERSION = 6.0.0
